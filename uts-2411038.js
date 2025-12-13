@@ -1,70 +1,94 @@
-// 1. Definisi Jenis Cuti dan Kuota Maksimum (sebagai konstanta statis)
-const MAX_KUOTA = {
-    'Tahunan': 12, 
-    'Sakit': 2,    
-    'Melahirkan': 90 
-};
+// ===============================
+// Parent Class: Cuti
+// ===============================
+class Cuti {
+  constructor(namaKaryawan, kuota) {
+    this.namaKaryawan = namaKaryawan;
+    this.kuota = kuota;
+  }
 
-// 2. Class Karyawan
-class Karyawan {
-    constructor(nama, kuotaAwal = {}) {
-        this.nama = nama;
-        // Inisialisasi kuota sisa dengan kuota awal atau MAX_KUOTA
-        this.kuota = {
-            'Tahunan': kuotaAwal.Tahunan || MAX_KUOTA.Tahunan,
-            'Sakit': kuotaAwal.Sakit || MAX_KUOTA.Sakit,
-            'Melahirkan': kuotaAwal.Melahirkan || MAX_KUOTA.Melahirkan
-        };
-    }
+  ajukan(hari) {
+    return "Pengajuan cuti belum ditentukan jenisnya.";
+  }
 
-    /**
-     * Metode untuk mengajukan cuti.
-     */
-    ajukanCuti(jenisCuti, jumlahHari) {
-        const sisaKuota = this.kuota[jenisCuti];
-
-        // Validasi Jenis Cuti
-        if (!MAX_KUOTA.hasOwnProperty(jenisCuti)) {
-            return `Error: Jenis cuti "${jenisCuti}" tidak valid.`;
-        }
-
-        // Validasi Kuota
-        if (jumlahHari > sisaKuota) {
-            return `Kuota anda tidak cukup untuk mengajukan cuti ini. Sisa Kuota ${jenisCuti}: ${sisaKuota} hari.`;
-        }
-
-        // Pengajuan Berhasil & Pengurangan Kuota
-        this.kuota[jenisCuti] -= jumlahHari;
-        return `Pengajuan Cuti ${jenisCuti} selama ${jumlahHari} hari **BERHASIL**. Sisa kuota baru: ${this.kuota[jenisCuti]} hari.`;
-    }
-
-    /**
-     * Metode untuk menampilkan sisa kuota.
-     */
-    tampilkanKuota() {
-        let output = `Sisa Kuota Cuti untuk **${this.nama}**:\n`;
-        for (const [jenis, sisa] of Object.entries(this.kuota)) {
-            output += `- Cuti ${jenis}: ${sisa} hari\n`;
-        }
-        return output;
-    }
+  cekKuota(hari) {
+    return this.kuota >= hari;
+  }
 }
 
-// --- SIMULASI PENGGUNAAN ---
 
-// Inisiasi Karyawan (Jono sudah menggunakan 2 hari Cuti Tahunan)
-const jono = new Karyawan('Jono', { Tahunan: 10 });
 
-console.log("--- 🚀 Simulasi Pengajuan Cuti ---");
+// ===============================
+// Child Class: Cuti Tahunan
+// ===============================
+class CutiTahunan extends Cuti {
+  constructor(namaKaryawan, kuota = 12) {
+    super(namaKaryawan, kuota); 
+  }
 
-// Skenario 1: Jono mengajukan Cuti Tahunan (4 hari)
-console.log(jono.ajukanCuti('Tahunan', 4));
+  ajukan(hari) {
+    if (!this.cekKuota(hari)) {
+      return "Kuota anda tidak cukup untuk mengajukan cuti tahunan.";
+    }
+    this.kuota -= hari;
+    return `${this.namaKaryawan} mengajukan ${hari} hari cuti tahunan. Sisa kuota: ${this.kuota}`;
+  }
+}
 
-// Skenario 2: Jono mengajukan lagi, kuota tidak cukup (sisa 6 hari, ajukan 7)
-console.log(jono.ajukanCuti('Tahunan', 7));
 
-// Skenario 3: Jono mengajukan Cuti Sakit (1 hari)
-console.log(jono.ajukanCuti('Sakit', 1));
 
-console.log("\n--- 📊 Kuota Terbaru ---");
-console.log(jono.tampilkanKuota());
+// ===============================
+// Child Class: Cuti Sakit
+// ===============================
+class CutiSakit extends Cuti {
+  constructor(namaKaryawan, kuota = 2) {
+    super(namaKaryawan, kuota);
+  }
+
+  ajukan(hari) {
+    if (!this.cekKuota(hari)) {
+      return "Kuota anda tidak cukup untuk mengajukan cuti sakit.";
+    }
+    this.kuota -= hari;
+    return `${this.namaKaryawan} mengajukan ${hari} hari cuti sakit. Sisa kuota: ${this.kuota}`;
+  }
+}
+
+
+
+// ===============================
+// Child Class: Cuti Melahirkan
+// ===============================
+class CutiMelahirkan extends Cuti {
+  constructor(namaKaryawan, kuota = 90) {
+    super(namaKaryawan, kuota);
+  }
+
+  ajukan(hari) {
+    if (!this.cekKuota(hari)) {
+      return "Kuota anda tidak cukup untuk mengajukan cuti melahirkan.";
+    }
+    this.kuota -= hari;
+    return `${this.namaKaryawan} mengajukan ${hari} hari cuti melahirkan. Sisa kuota: ${this.kuota}`;
+  }
+}
+
+
+
+// ===============================
+// Contoh Penggunaan
+// ===============================
+
+const karyawan1 = new CutiTahunan("Hadriawan");
+const karyawan2 = new CutiSakit("Lukman");
+const karyawan3 = new CutiMelahirkan("Ival");
+
+
+console.log(karyawan1.ajukan(11));
+console.log(karyawan1.ajukan(2));
+
+console.log(karyawan2.ajukan(1));
+console.log(karyawan2.ajukan(2));
+
+console.log(karyawan3.ajukan(88));
+console.log(karyawan3.ajukan(33));
