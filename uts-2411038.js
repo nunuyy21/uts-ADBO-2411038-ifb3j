@@ -79,9 +79,9 @@ class CutiMelahirkan extends Cuti {
 // Contoh Penggunaan
 // ===============================
 
-const karyawan1 = new CutiTahunan("Hadriawan");
-const karyawan2 = new CutiSakit("Lukman");
-const karyawan3 = new CutiMelahirkan("Ival");
+const karyawan1 = new CutiTahunan("Nurul");
+const karyawan2 = new CutiSakit("Marsha");
+const karyawan3 = new CutiMelahirkan("Billa");
 
 
 console.log(karyawan1.ajukan(11));
